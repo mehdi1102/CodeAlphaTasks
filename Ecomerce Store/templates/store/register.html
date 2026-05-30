@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}
+{% block title %}Register | Mehdi's Store{% endblock %}
+{% block content %}
+<section class="auth-panel">
+    <h1>Create account</h1>
+    <form method="post" class="form-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Register</button>
+    </form>
+</section>
+{% endblock %}

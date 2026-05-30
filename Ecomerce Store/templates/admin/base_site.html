@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block branding %}
+<a class="admin-brand" href="{% url 'admin:index' %}" aria-label="Mehdi's Store Admin home">
+    <span class="admin-brand-logo" aria-hidden="true">M</span>
+    <span>Mehdi's Store Admin</span>
+</a>
+{% endblock %}
+
+{% block welcome-msg %}
+<span class="admin-user-name">{{ user.get_username }}</span>
+{% endblock %}
+
+{% block userlinks %}
+<a href="{% url 'admin:index' %}">Dashboard</a>
+{% if site_url %}
+    <a href="{{ site_url }}">View store</a>
+{% endif %}
+{% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}">Password</a>
+{% endif %}
+<form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
+{% include "admin/color_theme_toggle.html" %}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'store/admin.css' %}?v=admin-dashboard-center-2">
+<script src="{% static 'store/admin.js' %}?v=admin-dashboard-center-2" defer></script>
+{% endblock %}

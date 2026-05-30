@@ -1,0 +1,70 @@
+{% extends "store/base.html" %}
+{% block title %}Account | Mehdi's Store{% endblock %}
+{% block content %}
+<section class="account-layout">
+    <div class="account-panel">
+        <p class="eyebrow">Customer account</p>
+        <h1>{{ user.username }}</h1>
+        <div class="account-grid account-details-strip">
+            <div>
+                <span>Name</span>
+                <strong>{{ user.get_full_name|default:"Not added" }}</strong>
+            </div>
+            <div>
+                <span>Email</span>
+                <strong>{{ user.email|default:"Not added" }}</strong>
+            </div>
+            <div>
+                <span>Username</span>
+                <strong>{{ user.username }}</strong>
+            </div>
+            <div>
+                <span>Joined</span>
+                <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
+            </div>
+        </div>
+
+        <form class="account-edit-form" method="post">
+            {% csrf_token %}
+            <h2>Edit details</h2>
+            <div class="account-edit-grid">
+                <p>
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </p>
+                <p>
+                    {{ form.first_name.label_tag }}
+                    {{ form.first_name }}
+                    {{ form.first_name.errors }}
+                </p>
+                <p>
+                    {{ form.last_name.label_tag }}
+                    {{ form.last_name }}
+                    {{ form.last_name.errors }}
+                </p>
+                <p>
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </p>
+            </div>
+            <button class="button" type="submit">Update account</button>
+        </form>
+    </div>
+
+    <aside class="summary">
+        <h2>Recent orders</h2>
+        {% for order in orders %}
+            <a class="account-order" href="{% url 'order_detail' order.id %}">
+                <span>Order #{{ order.id }}</span>
+                <strong>${{ order.total }}</strong>
+                <small>{{ order.get_status_display }}</small>
+            </a>
+        {% empty %}
+            <p class="empty-state">No orders placed yet.</p>
+        {% endfor %}
+        <a class="button" href="{% url 'order_history' %}">View all orders</a>
+    </aside>
+</section>
+{% endblock %}

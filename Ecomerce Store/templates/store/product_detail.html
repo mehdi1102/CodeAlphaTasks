@@ -1,0 +1,45 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} | Mehdi's Store{% endblock %}
+{% block content %}
+<section class="detail-layout">
+    <div class="detail-gallery" aria-label="{{ product.name }} image gallery">
+        <div class="detail-gallery-track">
+            {% for image_url in detail_content.gallery %}
+                <img class="detail-gallery-image {% if forloop.first %}is-active{% endif %}" src="{{ image_url }}" alt="{{ product.name }} view {{ forloop.counter }}">
+            {% endfor %}
+        </div>
+        <div class="detail-gallery-dots" aria-label="Product image views">
+            {% for image_url in detail_content.gallery %}
+                <button class="detail-gallery-dot {% if forloop.first %}is-active{% endif %}" type="button" aria-label="Show {{ product.name }} view {{ forloop.counter }}" {% if forloop.first %}aria-current="true"{% endif %}></button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="detail-panel">
+        <p class="eyebrow">Product details</p>
+        <h1>{{ product.name }}</h1>
+        <p>{{ detail_content.description }}</p>
+        <div class="detail-highlights">
+            {% for highlight in detail_content.highlights %}
+                <div class="detail-highlight">
+                    <span aria-hidden="true"></span>
+                    <strong>{{ highlight }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="price-row">
+            <strong>${{ product.price }}</strong>
+            <span>{{ product.stock }} available</span>
+        </div>
+        <form class="purchase-form" action="{% url 'add_to_cart' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="number" min="1" max="{{ product.stock }}" value="1">
+            <div class="purchase-actions">
+                <button class="button" type="submit" {% if product.stock == 0 %}disabled{% endif %}>Add to cart</button>
+                <button class="button secondary" type="submit" formaction="{% url 'buy_now' product.id %}" {% if product.stock == 0 %}disabled{% endif %}>Buy now</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

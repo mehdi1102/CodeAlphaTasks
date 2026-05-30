@@ -1,0 +1,24 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.id }} | Mehdi's Store{% endblock %}
+{% block content %}
+<section class="order-detail">
+    <div>
+        <p class="eyebrow">Order processing</p>
+        <h1>Order #{{ order.id }}</h1>
+        <p>Status: <strong>{{ order.get_status_display }}</strong></p>
+        <p>Ship to {{ order.full_name }}, {{ order.address }}</p>
+    </div>
+    <div class="summary">
+        {% for item in order.items.all %}
+            <div class="summary-row">
+                <span>{{ item.quantity }} x {{ item.product.name }}</span>
+                <strong>${{ item.line_total }}</strong>
+            </div>
+        {% endfor %}
+        <div class="summary-row total">
+            <span>Total</span>
+            <strong>${{ order.total }}</strong>
+        </div>
+    </div>
+</section>
+{% endblock %}

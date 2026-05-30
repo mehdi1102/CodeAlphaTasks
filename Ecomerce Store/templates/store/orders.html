@@ -1,0 +1,19 @@
+{% extends "store/base.html" %}
+{% block title %}Orders | Mehdi's Store{% endblock %}
+{% block content %}
+<h1>Your orders</h1>
+{% if orders %}
+    <section class="order-list">
+        {% for order in orders %}
+            <a class="order-row" href="{% url 'order_detail' order.id %}">
+                <span>Order #{{ order.id }}</span>
+                <span>{{ order.created_at|date:"M d, Y" }}</span>
+                <strong>${{ order.total }}</strong>
+                <span class="status">{{ order.get_status_display }}</span>
+            </a>
+        {% endfor %}
+    </section>
+{% else %}
+    <p class="empty-state">No orders yet.</p>
+{% endif %}
+{% endblock %}

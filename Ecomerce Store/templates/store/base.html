@@ -1,0 +1,140 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Mehdi's Store{% endblock %}</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'store/styles.css' %}?v=info-center-1">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-left">
+            <button class="sidebar-toggle" type="button" aria-controls="category-sidebar" aria-expanded="false">
+                <span aria-hidden="true"></span>
+                Categories
+            </button>
+            <a class="account-icon-link" href="{% url 'account_detail' %}" aria-label="Account">
+                <span aria-hidden="true"></span>
+            </a>
+        </div>
+        <a class="brand" href="{% url 'product_list' %}" aria-label="Mehdi's Store home">
+            <span class="brand-logo" aria-hidden="true">M</span>
+            <span>Mehdi's Store</span>
+        </a>
+        <nav class="nav">
+            <a href="{% url 'product_list' %}">Products</a>
+            <a href="{% url 'cart_detail' %}">Cart <span class="badge">{{ cart_count }}</span></a>
+            <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+                <span class="theme-toggle__icon" aria-hidden="true"></span>
+                <span class="theme-toggle__text">Dark</span>
+            </button>
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">Orders</a>
+                <form action="{% url 'logout' %}" method="post" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a class="button small" href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <aside class="category-sidebar" id="category-sidebar" aria-label="Product categories">
+        <div class="category-sidebar__header">
+            <h2>Categories</h2>
+            <button class="sidebar-close" type="button" aria-label="Close categories">&times;</button>
+        </div>
+        <a href="{% url 'product_list' %}">All products</a>
+        <a href="{% url 'product_list' %}?category=wearables">Wearables</a>
+        <a href="{% url 'product_list' %}?category=audio">Audio</a>
+        <a href="{% url 'product_list' %}?category=workspace">Workspace</a>
+        <a href="{% url 'product_list' %}?category=accessories">Accessories</a>
+        <a href="{% url 'product_list' %}?category=bags-protection">Bags & Protection</a>
+        <a href="{% url 'product_list' %}?category=networking">Networking</a>
+        <a href="{% url 'product_list' %}?category=storage">Storage</a>
+        <a href="{% url 'product_list' %}?category=gaming">Gaming</a>
+        <div class="sidebar-support">
+            <a href="{% url 'shipping_policy' %}">Shipping Policy</a>
+            <a href="{% url 'refund_policy' %}">Refund Policy</a>
+            <a href="{% url 'contact_us' %}">Contact Us</a>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" hidden></div>
+
+    <aside class="cart-sidebar {% if cart_drawer_open %}is-open{% endif %}" id="cart-sidebar" aria-label="Shopping cart" data-open-on-load="{% if cart_drawer_open %}true{% else %}false{% endif %}">
+        <div class="cart-sidebar__header">
+            <div>
+                <p class="eyebrow">Cart preview</p>
+                <h2>{{ cart_count }} item{{ cart_count|pluralize }}</h2>
+            </div>
+            <button class="cart-sidebar-close" type="button" aria-label="Close cart">&times;</button>
+        </div>
+        <div class="cart-sidebar__items">
+            {% for item in cart_items %}
+                <article class="cart-sidebar-item">
+                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                    <div>
+                        <strong>{{ item.product.name }}</strong>
+                        <span>{{ item.quantity }} x ${{ item.product.price }}</span>
+                        <div class="cart-sidebar-quantity">
+                            <form action="{% url 'update_cart' item.product.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
+                                <button type="submit" aria-label="Decrease {{ item.product.name }}">-</button>
+                            </form>
+                            <strong>{{ item.quantity }}</strong>
+                            <form action="{% url 'update_cart' item.product.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
+                                <button type="submit" aria-label="Increase {{ item.product.name }}" {% if item.quantity >= item.product.stock %}disabled{% endif %}>+</button>
+                            </form>
+                        </div>
+                    </div>
+                    <b>${{ item.line_total }}</b>
+                </article>
+            {% empty %}
+                <p class="empty-state">Your cart is empty.</p>
+            {% endfor %}
+        </div>
+        <div class="cart-sidebar__footer">
+            <div class="summary-row total">
+                <span>Total</span>
+                <strong>${{ cart_total }}</strong>
+            </div>
+            <a class="button secondary" href="{% url 'cart_detail' %}">View cart</a>
+            <a class="button" href="{% url 'checkout' %}?source=cart">Checkout</a>
+        </div>
+    </aside>
+    <div class="cart-sidebar-backdrop" {% if not cart_drawer_open %}hidden{% endif %}></div>
+
+    {% if messages %}
+        <section class="messages">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <span>Mehdi's Store</span>
+        <span>Secure shopping, simple checkout, reliable orders.</span>
+    </footer>
+    <script src="{% static 'store/app.js' %}?v=info-center-1"></script>
+</body>
+</html>

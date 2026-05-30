@@ -1,0 +1,41 @@
+{% extends "store/base.html" %}
+{% block title %}Cart | Mehdi's Store{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if items %}
+    <section class="cart-layout">
+        <div class="cart-items">
+            {% for item in items %}
+                <article class="cart-item">
+                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                    <div>
+                        <h2>{{ item.product.name }}</h2>
+                        <p>${{ item.product.price }} each</p>
+                        <form action="{% url 'update_cart' item.product.id %}" method="post" class="quantity-form">
+                            {% csrf_token %}
+                            <input name="quantity" type="number" min="0" max="{{ item.product.stock }}" value="{{ item.quantity }}">
+                            <button type="submit">Update</button>
+                        </form>
+                    </div>
+                    <strong>${{ item.line_total }}</strong>
+                    <form action="{% url 'remove_from_cart' item.product.id %}" method="post">
+                        {% csrf_token %}
+                        <button class="ghost-button" type="submit">Remove</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+        <aside class="summary">
+            <h2>Order summary</h2>
+            <div class="summary-row">
+                <span>Total</span>
+                <strong>${{ total }}</strong>
+            </div>
+            <a class="button" href="{% url 'checkout' %}?source=cart">Checkout</a>
+        </aside>
+    </section>
+{% else %}
+    <p class="empty-state">Your cart is empty.</p>
+    <a class="button" href="{% url 'product_list' %}">Shop products</a>
+{% endif %}
+{% endblock %}

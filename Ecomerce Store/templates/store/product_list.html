@@ -1,0 +1,62 @@
+{% extends "store/base.html" %}
+{% block title %}Products | Mehdi's Store{% endblock %}
+{% block content %}
+{% if selected_category == "all" %}
+    <section class="offer-banner" aria-label="Store offers">
+        <div class="offer-track">
+            <article class="offer-slide offer-slide-watch is-active">
+                <p>Limited-time discount</p>
+                <h2>Save 20% on smart watches and headphones</h2>
+                <span>Weekend tech deals are live now</span>
+            </article>
+            <article class="offer-slide offer-slide-accessories">
+                <p>Upcoming offer</p>
+                <h2>New laptop accessories bundle launches Monday</h2>
+                <span>Keyboard, mouse, sleeve, and charging dock picks</span>
+            </article>
+            <article class="offer-slide offer-slide-delivery">
+                <p>Checkout perk</p>
+                <h2>Free delivery on orders over $150</h2>
+                <span>Perfect for monitors, speakers, and desk upgrades</span>
+            </article>
+        </div>
+        <div class="offer-dots" aria-label="Offer slides">
+            <button class="offer-dot is-active" type="button" aria-label="Show discount offer" aria-current="true"></button>
+            <button class="offer-dot" type="button" aria-label="Show upcoming bundle offer"></button>
+            <button class="offer-dot" type="button" aria-label="Show delivery offer"></button>
+        </div>
+    </section>
+{% endif %}
+
+<section class="product-grid">
+    {% for card in product_cards %}
+        {% with product=card.product %}
+        <article class="product-card">
+            <a href="{% url 'product_detail' product.pk %}">
+                <img class="product-card-image" src="{{ card.gallery.0 }}" data-gallery="{{ card.gallery|join:'|' }}" alt="{{ product.name }}">
+            </a>
+            <div class="card-body">
+                <p class="product-category">{{ card.category_label }}</p>
+                <h2><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h2>
+                <p>{{ product.description|truncatewords:16 }}</p>
+                <div class="product-meta">
+                    <strong>${{ product.price }}</strong>
+                    <span>{{ product.stock }} in stock</span>
+                </div>
+                <form class="product-buy-form" action="{% url 'add_to_cart' product.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <div class="product-actions">
+                        <button class="button" type="submit" {% if product.stock == 0 %}disabled{% endif %}>Add to cart</button>
+                        <button class="button secondary" type="submit" formaction="{% url 'buy_now' product.id %}" {% if product.stock == 0 %}disabled{% endif %}>Buy now</button>
+                    </div>
+                </form>
+            </div>
+        </article>
+        {% endwith %}
+    {% empty %}
+        <p class="empty-state">No products are available in this category right now.</p>
+    {% endfor %}
+</section>
+{% endblock %}

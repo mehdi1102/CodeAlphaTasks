@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+<section class="admin-dashboard-hero">
+    <div>
+        <p>Store control center</p>
+        <h1>Manage Mehdi's Store</h1>
+        <span>Track orders, update products, and keep the storefront running smoothly.</span>
+    </div>
+    <a class="admin-hero-button" href="{% url 'admin:store_order_changelist' %}">View orders</a>
+</section>
+
+<section class="admin-quick-grid">
+    <a class="admin-quick-card" href="{% url 'admin:store_order_changelist' %}">
+        <span>Orders</span>
+        <strong>Update status</strong>
+        <small>Auto-refreshing order list</small>
+    </a>
+    <a class="admin-quick-card" href="{% url 'admin:store_product_changelist' %}">
+        <span>Products</span>
+        <strong>Edit catalog</strong>
+        <small>Prices, stock, availability</small>
+    </a>
+    <a class="admin-quick-card" href="{% url 'admin:auth_user_changelist' %}">
+        <span>Users</span>
+        <strong>Manage customers</strong>
+        <small>Accounts, staff, and access</small>
+    </a>
+    <a class="admin-quick-card" href="{% url 'admin:store_product_add' %}">
+        <span>New product</span>
+        <strong>Add item</strong>
+        <small>Create a new store listing</small>
+    </a>
+</section>
+
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+{% block title %}{{ title }} | Mehdi's Store{% endblock %}
+{% block content %}
+<section class="info-page">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ intro }}</p>
+    <div class="info-list">
+        {% for point in points %}
+            <div>
+                <span aria-hidden="true"></span>
+                <strong>{{ point }}</strong>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
