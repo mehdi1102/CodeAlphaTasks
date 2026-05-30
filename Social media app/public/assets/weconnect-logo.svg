@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WeConnect logo">
+  <defs>
+    <linearGradient id="wcGradient" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#feda75"/>
+      <stop offset=".34" stop-color="#fa7e1e"/>
+      <stop offset=".68" stop-color="#d62976"/>
+      <stop offset="1" stop-color="#4f5bd5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#wcGradient)"/>
+  <circle cx="24" cy="26" r="8" fill="#fff" opacity=".96"/>
+  <circle cx="42" cy="24" r="6.5" fill="#fff" opacity=".86"/>
+  <path d="M15 47c2.6-8.2 8.1-12.3 16.5-12.3S45.4 38.8 49 47" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M28 24c3.4 4.9 7.2 4.9 11.5 0" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity=".95"/>
+  <path d="M17 17c9-6 21-6 30 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".42"/>
+</svg>
